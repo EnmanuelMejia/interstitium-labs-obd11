@@ -1,0 +1,33 @@
+/* IL OBD Eleven 3 — components on top of the shared base theme in style.css.
+   Same palette: navy #05080f / #07101d panels, gold accent #ffb020. */
+
+.scan-summary{font-size:13.5px;line-height:1.5;color:var(--text);margin:8px 0 10px}
+.live-state{font-size:13px;color:var(--dim);margin-bottom:10px}
+.batt-value{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--accent2);line-height:1.2}
+.ok-text{color:var(--ok)}
+.bad-text{color:var(--bad)}
+
+/* Control-unit cards (Scan results + Units catalog) */
+.unit-list{display:flex;flex-direction:column;gap:8px}
+.unit-card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--ok);
+  border-radius:10px;padding:11px 12px}
+.unit-card.fault{border-left-color:var(--bad)}
+.unit-card.unreachable{border-left-color:var(--line);opacity:.85}
+.unit-card .u-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.unit-card .u-name{font-weight:800;font-size:15px}
+.unit-card .u-id{font-size:11px;color:var(--dim);letter-spacing:.06em}
+.unit-card .u-status{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
+.unit-card .u-status.ok{color:var(--ok);border-color:var(--ok)}
+.unit-card .u-status.fault{color:var(--bad);border-color:var(--bad)}
+.unit-card .u-note{font-size:13px;color:var(--dim);line-height:1.45;margin-top:5px}
+.unit-card .u-clear{margin-top:8px}
+
+/* Workshop console */
+.warn-card{border-color:#4d3f10}
+.ws-row{margin-top:10px}
+.ws-input{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+  color:var(--text);padding:10px 12px;font-size:14px;font-family:ui-monospace,Menlo,Consolas,monospace;
+  text-transform:uppercase}
+.ws-log{white-space:pre-wrap;word-break:break-word;font-size:12px;line-height:1.55;color:var(--text);
+  margin:10px 0 0;font-family:ui-monospace,Menlo,Consolas,monospace;max-height:38vh;overflow:auto;
+  background:#07101d;border:1px solid var(--line);border-radius:10px;padding:10px 12px}

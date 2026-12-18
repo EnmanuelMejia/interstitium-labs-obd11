@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IL OBD Eleven 3</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/app11.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">IL</span>
+    <div class="brand-text">
+      <div class="brand-name">OBD Eleven 3</div>
+      <div class="brand-sub">Interstitium Labs</div>
+    </div>
+  </div>
+  <div id="conn-pill" class="pill pill-off">Disconnected</div>
+</header>
+
+<div id="sim-banner" class="sim-banner hidden">SIMULATION — values are generated on-device, not from a vehicle</div>
+
+<main>
+  <!-- CONNECT -->
+  <section id="view-connect" class="view active">
+    <h2>Adapter</h2>
+    <div class="card">
+      <div class="row between">
+        <div>
+          <div class="card-title">ELM327 Bluetooth adapter</div>
+          <div class="card-sub" id="bt-state">Bluetooth state unknown</div>
+        </div>
+        <button id="btn-bt-refresh" class="btn btn-ghost">Refresh</button>
+      </div>
+      <div id="last-adapter" class="last-adapter hidden">
+        <span id="last-adapter-text"></span>
+        <button id="btn-reconnect" class="btn btn-primary btn-sm">Reconnect</button>
+      </div>
+      <div class="row gap">
+        <button id="btn-scan" class="btn btn-primary">Scan for adapters</button>
+        <button id="btn-disconnect" class="btn btn-danger hidden">Disconnect</button>
+      </div>
+      <div id="device-list" class="device-list">
+        <div class="empty">No devices yet. Pair your ELM327 adapter in Android Bluetooth settings first, then scan.</div>
+      </div>
+      <div id="proto-status" class="proto-status"></div>
+    </div>
+
+    <div class="card demo-card">
+      <div class="card-title">No adapter handy?</div>
+      <p class="card-sub">Run the app against a simulated ELM327 adapter. The demo vehicle starts healthy; about 40 seconds in, a cylinder misfire sets a fault while you watch, two control units answer the deep scan, and clearing is demonstrated end to end. The SIMULATION banner stays on throughout, and every simulated screen stays labelled.</p>
+      <button id="btn-demo" class="btn btn-demo">Start SIMULATION demo</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">What this app does — honestly</div>
+      <p class="card-sub">IL OBD Eleven 3 is a full-system style diagnostic tool built on the standard OBD-II link (SAE J1979) that every modern car already exposes through a generic ELM327 adapter: it scans every control unit that answers generic requests, reads and clears faults, streams live data, checks inspection readiness, and gives you a raw-command workshop console. That link is powerful, but it is not the manufacturer diagnostic protocol — brand-specific systems such as ABS, airbag and body modules, and workshop procedures like long coding, adaptations and output tests, need manufacturer protocols this adapter cannot speak. This app states that plainly in the Units and Workshop tabs instead of pretending otherwise, and it never invents data for a unit it cannot reach.</p>
+      <p class="card-sub"><strong>Every make, every feature.</strong> Mercedes-Benz · BMW · Audi · Volkswagen · Porsche · Toyota · Lexus · Honda · Acura · Ford · Lincoln · Chevrolet · GMC · Cadillac · Buick · Jeep · Dodge · Ram · Chrysler · Fiat · Alfa Romeo · Hyundai · Kia · Genesis · Nissan · Infiniti · Subaru · Mazda · Mitsubishi · Volvo · Jaguar · Land Rover · Mini · Tesla (where OBD-II applies) — and every other OBD-II make through the current (2026) model year. Everything in this app is unlocked: no tiers, no paywalls, no gated features.</p>
+    </div>
+  </section>
+
+  <!-- SYSTEM SCAN -->
+  <section id="view-scan" class="view">
+    <div class="row between">
+      <h2>Full system scan</h2>
+      <button id="btn-full-scan" class="btn btn-primary btn-sm" disabled>Run scan</button>
+    </div>
+    <div class="card">
+      <div class="card-title">Every unit this link can reach</div>
+      <p class="card-sub">Phase one reads stored, pending and permanent faults, the freeze frame, readiness, VIN and battery voltage over the standard link. Phase two turns response headers on and asks again, so each fault is attributed to the control unit that reported it — engine, transmission, or any other unit answering on the bus. A step a vehicle does not answer never aborts the scan.</p>
+      <div id="scan-summary" class="scan-summary">Connect an adapter (or start the demo), then run the scan.</div>
+      <div class="row gap">
+        <button id="btn-scan-clear-all" class="btn btn-danger btn-sm hidden">Clear all fault codes (system-wide)</button>
+      </div>
+    </div>
+    <h3 class="subhead">Control units</h3>
+    <div id="unit-list" class="unit-list">
+      <div class="empty">No scan yet. Units that answer will appear here with their faults.</div>
+    </div>
+    <h3 class="subhead">Scan log</h3>
+    <div id="scan-log" class="log-list">
+      <div class="empty">Scan progress will appear here.</div>
+    </div>
+  </section>
+
+  <!-- CONTROL UNITS -->
+  <section id="view-units" class="view">
+    <h2>Control units</h2>
+    <div class="card">
+      <div class="card-title">The vehicle's control-unit catalog</div>
+      <p class="card-sub">A modern car carries dozens of control units, but a generic ELM327 link only reaches the emissions-related units that are required to answer standard OBD-II requests. Units reached by the deep scan are badged with their live status below. The rest are listed honestly: they exist on the car, they hold faults of their own, and reading them takes the manufacturer diagnostic protocol — this app will not fabricate readings for them.</p>
+    </div>
+    <div id="units-catalog" class="unit-list"></div>
+  </section>
+
+  <!-- LIVE DATA -->
+  <section id="view-live" class="view">
+    <div class="row between">
+      <h2>Live data</h2>
+      <div class="row gap">
+        <button id="btn-units-toggle" class="btn btn-ghost btn-sm">Units: <span id="units-label">metric</span></button>
+        <button id="btn-live-toggle" class="btn btn-primary btn-sm" disabled>Pause</button>
+      </div>
+    </div>
+    <div id="live-state" class="live-state">Connect an adapter (or start the demo) to stream live data.</div>
+    <div class="gauge-grid">
+      <div class="gauge hero">
+        <div class="g-label">Engine RPM</div>
+        <div class="g-value"><span id="hero-rpm-value">—</span> <span class="g-unit" id="hero-rpm-unit">rpm</span></div>
+      </div>
+      <div class="gauge hero">
+        <div class="g-label">Vehicle speed</div>
+        <div class="g-value"><span id="hero-speed-value">—</span> <span class="g-unit" id="hero-speed-unit">km/h</span></div>
+      </div>
+    </div>
+    <h3 class="subhead">All supported values</h3>
+    <div id="live-grid" class="pid-list">
+      <div class="empty">Values the vehicle reports will appear here while connected.</div>
+    </div>
+  </section>
+
+  <!-- SERVICE -->
+  <section id="view-service" class="view">
+    <h2>Service functions</h2>
+
+    <div class="card">
+      <div class="row between">
+        <div>
+          <div class="card-title">Battery &amp; charging voltage</div>
+          <div class="card-sub" id="batt-note">Adapter voltage (ATRV) and control-module voltage (PID 0x42) when the vehicle reports it.</div>
+        </div>
+        <button id="btn-batt-refresh" class="btn btn-ghost btn-sm" disabled>Read</button>
+      </div>
+      <div class="batt-value" id="batt-voltage">—</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Clear fault codes</div>
+      <p class="card-sub">Mode 04 clears stored and pending codes, the freeze frame, and resets every readiness monitor to Incomplete — on <strong>all</strong> responding units at once; there is no per-unit clear on this link. Fix the underlying fault first: clearing alone does not repair anything, and a car cleared right before an inspection will be turned away as not ready.</p>
+      <button id="btn-clear-codes" class="btn btn-danger" disabled>Clear all fault codes</button>
+      <div id="clear-result" class="proto-status"></div>
+    </div>
+
+    <div class="card verdict" id="verdict-box">
+      <div class="row between">
+        <div class="card-title">Inspection readiness</div>
+        <button id="btn-ready-refresh" class="btn btn-ghost btn-sm" disabled>Refresh</button>
+      </div>
+      <div id="verdict-text" class="verdict-text">Connect an adapter (or start the demo) to read readiness.</div>
+      <div class="row between">
+        <div class="card-sub">Emissions self-check score</div>
+        <div id="score" class="score">—</div>
+      </div>
+      <p class="card-sub" id="score-note">Combines MIL state, stored codes and monitor completeness. Informational only — the station computer decides.</p>
+    </div>
+    <h3 class="subhead">Monitors since codes last cleared (PID $01)</h3>
+    <div id="monitors-since" class="pid-list"></div>
+    <h3 class="subhead">Monitors this drive cycle (PID $41)</h3>
+    <div id="monitors-cycle" class="pid-list"></div>
+    <div class="card">
+      <div class="card-title">Drive-cycle guidance</div>
+      <p class="card-sub">Readiness monitors complete when the car sees the conditions each test needs. The widely published generic cycle:</p>
+      <ol class="guide-list">
+        <li><strong>Cold start:</strong> engine coolant and intake air within a few degrees of each other (overnight soak is ideal). Idle 2½ minutes with A/C and rear defrost on.</li>
+        <li><strong>Accelerate</strong> at half throttle to 55 mph (88 km/h); hold steady for 3 minutes.</li>
+        <li><strong>Decelerate</strong> to 20 mph (32 km/h) without braking or shifting; then accelerate at ¾ throttle to 55–60 mph.</li>
+        <li><strong>Hold</strong> 55–60 mph for 5 minutes, then decelerate to a stop without braking.</li>
+      </ol>
+      <p class="card-sub"><strong>EVAP</strong> usually sets last: it needs a cold start, fuel between ¼ and ¾ tank, and gentle cruise. <strong>Catalyst</strong> needs sustained highway cruise with varied load. <strong>O2 sensor / heater</strong> runs early. <strong>EGR</strong> needs deceleration from cruise. <strong>Misfire / fuel / comprehensive</strong> are continuous — they run whenever the engine runs.</p>
+    </div>
+
+    <div class="card">
+      <div class="row between">
+        <div class="card-title">Vehicle information (Mode 09)</div>
+        <button id="btn-vehicle-info" class="btn btn-ghost btn-sm" disabled>Read</button>
+      </div>
+      <div class="kv"><span>VIN</span><strong id="vi-vin">—</strong></div>
+      <div class="kv"><span>Calibration ID</span><strong id="vi-cal">—</strong></div>
+      <div class="kv"><span>Calibration verification (CVN)</span><strong id="vi-cvn">—</strong></div>
+      <div class="kv"><span>ECU name</span><strong id="vi-ecu">—</strong></div>
+      <p class="card-sub">Values are shown exactly as the vehicle reports them. A vehicle that does not answer a Mode 09 item shows “not reported by this vehicle” — never a guess.</p>
+    </div>
+  </section>
+
+  <!-- WORKSHOP -->
+  <section id="view-workshop" class="view">
+    <h2>Workshop</h2>
+    <div class="card warn-card">
+      <div class="card-title">Raw command console</div>
+      <p class="card-sub"><strong>Safety warning:</strong> commands typed here go straight to the adapter and the vehicle's bus, exactly as written, with no checking by this app. A wrong command can set faults or change adapter state. Never send commands while driving, and never send a command whose effect you do not understand.</p>
+      <div class="row gap wrap">
+        <button class="btn btn-ghost btn-sm ws-preset" data-cmd="ATI">ATI</button>
+        <button class="btn btn-ghost btn-sm ws-preset" data-cmd="ATRV">ATRV</button>
+        <button class="btn btn-ghost btn-sm ws-preset" data-cmd="0100">0100</button>
+        <button class="btn btn-ghost btn-sm ws-preset" data-cmd="ATDPN">ATDPN</button>
+      </div>
+      <div class="row gap ws-row">
+        <input id="ws-input" class="ws-input" type="text" placeholder="AT or OBD command, e.g. 010C" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <button id="btn-ws-send" class="btn btn-primary" disabled>Send</button>
+        <button id="btn-ws-clear" class="btn btn-ghost">Clear log</button>
+      </div>
+      <pre id="ws-log" class="ws-log">Console ready. Connect an adapter (or start the demo) to send commands.</pre>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Workshop functions by link — the honest table</div>
+      <p class="card-sub">What the generic ELM327 link in this app can genuinely do, and what requires manufacturer diagnostic protocols and is therefore <strong>not available on this hardware</strong>. There are deliberately no buttons for the second list — a button that cannot do what it says would be a fake.</p>
+      <div class="kv"><span>Read &amp; clear faults on every unit that answers generic requests</span><strong class="ok-text">Available here</strong></div>
+      <div class="kv"><span>Live data streaming (Mode 01)</span><strong class="ok-text">Available here</strong></div>
+      <div class="kv"><span>Inspection readiness &amp; verdict (Modes 01 $01/$41)</span><strong class="ok-text">Available here</strong></div>
+      <div class="kv"><span>Freeze frame (Mode 02)</span><strong class="ok-text">Available here</strong></div>
+      <div class="kv"><span>VIN &amp; ECU information (Mode 09)</span><strong class="ok-text">Available here</strong></div>
+      <div class="kv"><span>Battery / module voltage</span><strong class="ok-text">Available here</strong></div>
+      <div class="kv"><span>Raw AT / OBD commands</span><strong class="ok-text">Available here</strong></div>
+      <div class="kv"><span>Long coding &amp; module configuration</span><strong class="bad-text">Manufacturer protocol only</strong></div>
+      <div class="kv"><span>Adaptations &amp; basic settings</span><strong class="bad-text">Manufacturer protocol only</strong></div>
+      <div class="kv"><span>Output tests / actuator tests</span><strong class="bad-text">Manufacturer protocol only</strong></div>
+      <div class="kv"><span>Electronic parking brake service mode</span><strong class="bad-text">Manufacturer protocol only</strong></div>
+      <div class="kv"><span>DPF regeneration</span><strong class="bad-text">Manufacturer protocol only</strong></div>
+      <div class="kv"><span>Throttle / steering angle relearns</span><strong class="bad-text">Manufacturer protocol only</strong></div>
+      <div class="kv"><span>Oil &amp; inspection service reset (most brands)</span><strong class="bad-text">Manufacturer protocol only</strong></div>
+    </div>
+  </section>
+
+  <!-- REPORT -->
+  <section id="view-report" class="view">
+    <h2>Diagnostic report</h2>
+    <div class="card">
+      <div class="card-title">Report out</div>
+      <p class="card-sub">A complete text report of the vehicle information, the last full system scan and the control-unit list, ready to send. Sending always happens through the share sheet — this app never sends anything silently.</p>
+      <div class="row gap wrap">
+        <button id="btn-report-share" class="btn btn-primary">Share / email report</button>
+        <button id="btn-report-refresh" class="btn btn-ghost">Rebuild report</button>
+      </div>
+    </div>
+    <div class="card"><pre id="report-body" class="report-body">No report yet — connect and run a system scan first.</pre></div>
+  </section>
+  <section id="view-perms" class="view">
+    <div class="row between">
+      <h2>Permissions</h2>
+      <button id="btn-perm-refresh" class="btn btn-ghost btn-sm">Refresh</button>
+    </div>
+    <p class="card-sub">Live grant state, read from Android. Scanning needs Nearby devices (plus Location on Android 11 and below). The other categories match the permission set of the reference app; they stay off unless you enable them.</p>
+    <div id="perm-list" class="device-list"></div>
+  </section>
+</main>
+
+<nav class="tabbar">
+  <button class="tab active" data-view="connect">Connect</button>
+  <button class="tab" data-view="scan">Scan</button>
+  <button class="tab" data-view="units">Units</button>
+  <button class="tab" data-view="live">Live</button>
+  <button class="tab" data-view="service">Service</button>
+  <button class="tab" data-view="workshop">Workshop</button>
+  <button class="tab" data-view="report">Report</button>
+  <button class="tab" data-view="perms">Perms</button>
+</nav>
+
+<footer class="app-footer">IL OBD Eleven 3 v1.0.3 · Built by Interstitium Labs</footer>
+
+<div id="modal" class="modal hidden">
+  <div class="modal-box">
+    <div id="modal-title" class="modal-title"></div>
+    <div id="modal-body" class="modal-body"></div>
+    <div class="row gap end">
+      <button id="modal-cancel" class="btn btn-ghost">Cancel</button>
+      <button id="modal-ok" class="btn btn-danger">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="js/capacitor.js"></script>
+<script src="js/dtc-data.js"></script>
+<script src="js/pids.js"></script>
+<script src="js/readiness.js"></script>
+<script src="js/sim11.js"></script>
+<script src="js/elm.js"></script>
+<script src="js/app11.js"></script>
+</body>
+</html>
